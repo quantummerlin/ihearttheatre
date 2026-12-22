@@ -231,6 +231,9 @@
   function renderShows(shows) {
     if (!shows.length) {
       grid.innerHTML = '';
+      emptyState.querySelector('.empty-state-text').textContent = rawShows.length
+        ? 'No shows match your filter. Try another category.'
+        : 'No upcoming productions have been listed yet. Know a show we should add?';
       emptyState.style.display = 'block';
       return;
     }

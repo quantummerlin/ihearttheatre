@@ -110,11 +110,9 @@
 
   /* ── 6. NOW BAR (Ticker) ───────────────────────────────── */
   var TICKER_FALLBACK = [
-    { badge: 'NEW REVIEW', text: 'Deanna reviews Dying: A Memoir ★★★★★ — MTC', link: '/reviews.html' },
-    { badge: 'NEW REVIEW', text: 'Mamma Mia! — Geelong Lyric Theatre Society ★★★★★', link: '/reviews/review-deanna-mamma-mia.html' },
-    { badge: 'NEW REVIEW', text: 'The Wind in the Willows — Royal Botanic Gardens ★★★★★ — Penelope\u2019s pick', link: '/reviews/review-penelope-the-wind-in-the-willows.html' },
-    { badge: 'NEW REVIEW', text: 'The Lucky Country — Melbourne Fringe ★★★★★ — a bold new chapter of Australian storytelling', link: '/reviews/review-deanna-the-lucky-country.html' },
-    { badge: 'NEW REVIEW', text: 'Seussical The Musical — OCPAC ★★★★★ — nothing short of magical', link: '/reviews/review-deanna-seussical-the-musical.html' }
+    { badge: 'FAMILY', text: 'Explore theatre with Penelope', link: '/reviewer-penelope.html' },
+    { badge: 'PERFORM', text: 'Find a character to practise', link: '/career-builder.html' },
+    { badge: 'COMMUNITY', text: 'Tell us about your production', link: '/submit-show.html' }
   ];
 
   var BADGE_STYLE = {
@@ -217,7 +215,12 @@
     fetch('/data/ticker.json')
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (data) {
-        if (!data.items || !data.items.length) return;
+        if (!Array.isArray(data.items)) return;
+        var now = Date.now();
+        data.items = data.items.filter(function (item) {
+          return Date.parse(item.expires_at) > now;
+        });
+        if (!data.items.length) return;
         // Reset animation → swap content → force reflow → restart
         tickerTrack.style.animation = 'none';
         tickerTrack.innerHTML = buildTickerHTML(data.items);

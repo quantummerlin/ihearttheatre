@@ -60,6 +60,13 @@ function playhouse() {
     el('play').textContent = 'Play two notes';
     say('Ready when you are!');
   }
+  function earn(game) {
+    try {
+      const key = 'iht_game_stars_v1';
+      const games = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!games.includes(game)) localStorage.setItem(key, JSON.stringify([...games,game]));
+    } catch { /* Games still work without browser storage. */ }
+  }
   function act() {
     el('line').textContent = '“' + lines[line] + '”';
     el('scene').textContent = scenes[scene];
@@ -76,7 +83,7 @@ function playhouse() {
       if (mode === 'act') act();
     };
   });
-  el('feeling').onclick = () => { scene = (scene + 1) % scenes.length; act(); };
+  el('feeling').onclick = () => { scene = (scene + 1) % scenes.length; act(); earn('act'); };
   el('next').onclick = () => { line = (line + 1) % lines.length; act(); };
 
   function sound(frequency, delay = 0) {
@@ -156,6 +163,7 @@ function playhouse() {
           say('That’s it! Hold it gently…');
           if (now - held >= 400) {
             stop();
+            earn('sing');
             say('✦ You caught the note! Take a bow.');
           }
         } else {
@@ -178,6 +186,7 @@ function playhouse() {
       if (!ready || !pair) return;
       if (Number(button.dataset.answer) === Math.sign(pair[1] - pair[0])) {
         reset();
+        earn('ear');
         say('✦ You got it! Ready for another?');
       } else {
         say('Have another listen. Follow the sound with your hand.');

@@ -33,7 +33,9 @@ class AudioContext {
   createAnalyser(){return {getFloatTimeDomainData:a=>a.set(wave(261.63,48000))}}
 }
 const mediaDevices={getUserMedia:async()=>mic};
+const storage = new Map();
 const sandbox = {
+  localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
   navigator:{mediaDevices}, window:{AudioContext,addEventListener(){}},
   document:{getElementById:node,querySelectorAll:s=>s==='[data-mode]'?modes:answers,addEventListener(){}},
   requestAnimationFrame:f=>{nextFrame=f},cancelAnimationFrame:()=>{nextFrame=null},
@@ -47,6 +49,7 @@ async function test(){
   assert.match(node('status').textContent,/got it/);
   modes[2].onclick();
   const line=node('line').textContent;
+  node('feeling').onclick();
   node('next').onclick();
   assert.notEqual(node('line').textContent,line);
   modes[1].onclick();
@@ -54,6 +57,7 @@ async function test(){
   for(let t=1100;t<=1500;t+=100) nextFrame(t);
   assert.match(node('status').textContent,/caught/);
   assert.equal(stopped,1);
+  assert.deepEqual(JSON.parse(storage.get('iht_game_stars_v1')),['ear','act','sing']);
   await node('start').onclick();
   timer();
   assert.equal(stopped,2);

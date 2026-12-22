@@ -56,7 +56,7 @@ self.addEventListener('fetch', function (e) {
   var isHTML = req.headers.get('Accept') && req.headers.get('Accept').indexOf('text/html') !== -1;
   var isStatic = /\.(css|js|woff2?|svg|png|jpg|webp|ico|json)$/.test(url.pathname);
 
-  if (url.pathname.endsWith('.json') || url.pathname === '/js/main.js') {
+  if (url.pathname.endsWith('.json') || ['/js/main.js','/js/journey.js','/js/playhouse.js'].includes(url.pathname)) {
     e.respondWith((async function () {
       var cache = await caches.open(STATIC_CACHE);
       try {

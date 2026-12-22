@@ -352,7 +352,8 @@ ${jsonLd}
 <main class="show-content">
   ${/^https:\/\//.test(show.ticket_url || '') ? `<p><a class="back-link" href="${esc(show.ticket_url)}">Official production details and session times ↗</a></p>` : ''}
   ${show.id === 'mel-2026-107' ? '<p><a class="back-link" href="../reviews/review-penelope-the-wind-in-the-willows.html">Read Penelope’s review of a previous season</a></p>' : ''}
-  ${descHtml}
+  ${show.ticket_url ? '' : descHtml}
+  <p><a class="back-link" href="../journey.html#review">Seen the show? Add a private passport ticket →</a></p>
   ${related}
   <div class="back-link-row">
     <a class="back-link" href="../whats-on.html">← Back to What's On</a>

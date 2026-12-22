@@ -113,8 +113,7 @@
   }
 
   function todayMidnight() {
-    var n = new Date();
-    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return parseDate(new Intl.DateTimeFormat('sv-SE', {timeZone:'Australia/Melbourne'}).format(new Date()));
   }
 
   /* ── Emoji fallback map ────────────────────────────────── */

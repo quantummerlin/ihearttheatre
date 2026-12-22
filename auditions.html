@@ -372,12 +372,12 @@
 
     <div class="submit-banner">
         <p><strong>Theatre companies:</strong> Share your auditions with hundreds of local performers!</p>
-        <a href="mailto:auditions@ihearttheatre.com?subject=Audition%20Announcement%20%E2%80%94%20%5BShow%20Name%5D&body=Hi%20iHeartTheatre%20team%2C%0A%0APlease%20add%20our%20audition%20to%20the%20noticeboard%3A%0A%0AShow%3A%20%0ACompany%3A%20%0AAudition%20Date%3A%20%0ALocation%3A%20%0ALink%20to%20full%20details%3A%20%0ARoles%20Available%3A%20%0ANotes%3A%20%0A%0AThanks!" class="btn-submit">Submit an Audition ?</a>
+        <a href="mailto:auditions@ihearttheatre.com?subject=Audition%20Announcement%20%E2%80%94%20%5BShow%20Name%5D&body=Hi%20iHeartTheatre%20team%2C%0A%0APlease%20add%20our%20audition%20to%20the%20noticeboard%3A%0A%0AShow%3A%20%0ACompany%3A%20%0AAudition%20Date%3A%20%0ALocation%3A%20%0ALink%20to%20full%20details%3A%20%0ARoles%20Available%3A%20%0ANotes%3A%20%0A%0AThanks!" class="btn-submit">Email an audition notice →</a>
     </div>
 
     <div class="stats-bar">
         <div class="stat"><div class="stat-number" id="stat-total"> - </div><div class="stat-label">Total Listings</div></div>
-        <div class="stat"><div class="stat-number" id="stat-open"> - </div><div class="stat-label">Open Now</div></div>
+        <div class="stat"><div class="stat-number" id="stat-open"> - </div><div class="stat-label">Check availability</div></div>
         <div class="stat"><div class="stat-number" id="stat-companies"> - </div><div class="stat-label">Companies</div></div>
         <div class="stat"><div class="stat-number" id="stat-month"> - </div><div class="stat-label">This Month</div></div>
     </div>
@@ -398,8 +398,8 @@
                 <div class="filter-row">
                     <span class="filter-label">Filter:</span>
                     <button class="filter-btn active" data-filter="all">All</button>
-                    <button class="filter-btn" data-filter="open">Open Now</button>
-                    <button class="filter-btn" data-filter="soon">Closing Soon</button>
+                    <button class="filter-btn" data-filter="open">Check availability</button>
+                    <button class="filter-btn" data-filter="soon">Within 14 days</button>
                     <button class="filter-btn" data-filter="musical">Musicals</button>
                     <button class="filter-btn" data-filter="melbourne">Melbourne</button>
                     <button class="filter-btn" data-filter="regional">Regional VIC</button>
@@ -412,7 +412,7 @@
     <div class="cards-container">
         <div class="cards-grid" id="cards-grid"></div>
         <div class="no-results" id="no-results">
-            <p>No auditions are listed just yet. Are you casting for a production? <a href=submit-show.html style=color:var(--accent-primary)>Submit your audition notice</a> and we will post it here for free.</p>
+            <p>No matching notices. Try another filter or <a href="mailto:auditions@ihearttheatre.com?subject=Audition%20notice">email a production link for review</a>.</p>
         </div>
     </div>
 
@@ -420,7 +420,7 @@
         <h2 class="section-heading">How It Works</h2>
         <div class="steps">
             <div class="step"><div class="step-num">1</div><h3>Companies Submit</h3><p>Theatre companies email us a link to their audition announcement. That's it, just a link.</p></div>
-            <div class="step"><div class="step-num">2</div><h3>We Post It</h3><p>We add the listing to the noticeboard within 24 hours with all key details front and centre.</p></div>
+            <div class="step"><div class="step-num">2</div><h3>We Post It</h3><p>We check the details before adding the notice to the board.</p></div>
             <div class="step"><div class="step-num">3</div><h3>Performers Find It</h3><p>Browse, search and filter to discover auditions perfectly matched to your skills and location.</p></div>
             <div class="step"><div class="step-num">4</div><h3>Always Free</h3><p>No fees for companies or performers. Here to connect the Victorian theatre community.</p></div>
         </div>
@@ -460,21 +460,25 @@
     function escUrl(s) {
         if (!s) return '#';
         const t = String(s).trim();
-        return /^https?:\/\//i.test(t) ? t : '#';
+        return /^https?:\/\//i.test(t) ? escHtml(t) : '#';
     }
     function fmtDate(str) {
-        return new Date(str).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+        return new Date(str).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric',timeZone:'Australia/Melbourne'});
+    }
+    function melbourneDay() {
+        return new Intl.DateTimeFormat('sv-SE', {timeZone:'Australia/Melbourne'}).format(new Date());
+    }
+    function daysUntil(date) {
+        return (Date.parse(date) - Date.parse(melbourneDay())) / 86400000;
     }
     function getStatus(item) {
-        const now = new Date(), aud = new Date(item.audition_date);
-        const close = item.closing_date ? new Date(item.closing_date) : null;
-        if (close && now > close) return 'closed';
-        const days = Math.ceil((aud - now) / 86400000);
-        if (days < 0) return 'closed';
+        const days = daysUntil(item.audition_date);
+        if (days < 0 || (item.closing_date && daysUntil(item.closing_date) < 0)) return 'closed';
+        if (item.booking_start && daysUntil(item.booking_start) > 0) return 'pending';
         return days <= 14 ? 'soon' : 'open';
     }
     function getCountdown(str) {
-        const days = Math.ceil((new Date(str) - new Date()) / 86400000);
+        const days = daysUntil(str);
         if (days <= 0) return '';
         if (days === 1) return 'Tomorrow';
         if (days <= 7) return days + ' days';
@@ -494,8 +498,8 @@
 
     function renderCard(item) {
         const st = getStatus(item);
-        const badgeMap = { open:'badge-open', soon:'badge-soon', closed:'badge-closed' };
-        const labelMap = { open:'? Open', soon:'? Closing Soon', closed:'? Closed' };
+        const badgeMap = { pending:'badge-soon', open:'badge-open', soon:'badge-soon', closed:'badge-closed' };
+        const labelMap = { pending:'Bookings coming up', open:'Check availability', soon:'Within 14 days', closed:'Closed' };
         const cd = st !== 'closed' ? getCountdown(item.audition_date) : '';
         const tags = (item.tags||[]).map(t=>`<span class="tag">${escHtml(t)}</span>`).join('');
         const savedNow = false;
@@ -518,20 +522,19 @@
     <div class="card-footer">
         <span class="card-posted">Posted ${fmtDate(item.date_posted)}</span>
         <div style="display:flex;align-items:center;gap:8px;">
-            <a href="${escUrl(item.submission_link)}" target="_blank" rel="noopener noreferrer" class="card-cta">Full Details ?</a>
+            <a href="${escUrl(item.submission_link)}" target="_blank" rel="noopener noreferrer" class="card-cta">Official details →</a>
         </div>
     </div>
 </article>`;
     }
 
     function updateStats(items) {
-        const now = new Date();
+        const now = melbourneDay();
         document.getElementById('stat-total').textContent = items.length;
-        document.getElementById('stat-open').textContent = items.filter(i=>getStatus(i)==='open').length;
+        document.getElementById('stat-open').textContent = items.filter(i=>['open','soon'].includes(getStatus(i))).length;
         document.getElementById('stat-companies').textContent = new Set(items.map(i=>i.company)).size;
         document.getElementById('stat-month').textContent = items.filter(i=>{
-            const d=new Date(i.audition_date);
-            return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+            return i.audition_date.slice(0,7) === now.slice(0,7);
         }).length;
     }
 
@@ -539,7 +542,8 @@
         const q = document.getElementById('search-input').value.toLowerCase().trim();
         return allSubmissions.filter(item => {
             const st = getStatus(item), tags = (item.tags||[]).join(',').toLowerCase();
-            if (activeFilter==='open' && st!=='open') return false;
+            if (st==='closed') return false;
+            if (activeFilter==='open' && st!=='open' && st!=='soon') return false;
             if (activeFilter==='soon' && st!=='soon') return false;
             if (activeFilter==='musical' && item.type!=='musical') return false;
             if (activeFilter==='melbourne' && item.region!=='melbourne') return false;
@@ -552,9 +556,9 @@
 
     function render() {
         const filtered = getFiltered();
-        const sortOrder = {open:0,soon:1,closed:2};
+        const sortOrder = {soon:0,open:1,pending:2,closed:3};
         filtered.sort((a,b)=>{
-            const d=(sortOrder[getStatus(a)]||3)-(sortOrder[getStatus(b)]||3);
+            const d=(sortOrder[getStatus(a)]??3)-(sortOrder[getStatus(b)]??3);
             return d!==0?d:new Date(a.audition_date)-new Date(b.audition_date);
         });
         const grid = document.getElementById('cards-grid');
@@ -571,6 +575,7 @@
             const data = await res.json();
             allSubmissions = data.submissions || [];
         } catch {
+            document.getElementById("no-results").textContent = "The noticeboard could not load. Please try again later.";
             allSubmissions = [];
         }
         

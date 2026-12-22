@@ -1,4 +1,23 @@
 {
-  "last_updated": "2026-08-30",
-  "submissions": []
+  "last_updated": "2026-12-23",
+  "submissions": [
+    {
+      "id": "cpp-alice-jr-2027",
+      "show_title": "Alice in Wonderland Jr.",
+      "company": "CPP Community Theatre",
+      "type": "musical",
+      "region": "melbourne",
+      "tags": [
+        "junior",
+        "musical"
+      ],
+      "audition_date": "2027-02-07",
+      "booking_start": "2027-01-30",
+      "audition_location": "Confirm appointment location with CPP",
+      "date_posted": "2026-12-23",
+      "submission_link": "https://cppcommunitytheatre.com.au/alice-in-wonderland-jr/",
+      "roles_available": "Years 1–12, aged 18 or under on 10 July 2027.",
+      "notes": "Bookings open at the family information session on 30 January at 2 pm at The Factory, 20/63–71 Bayfield Road East, Bayswater. Auditions by appointment only. See CPP for preparation and rehearsal details."
+    }
+  ]
 }

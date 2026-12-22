@@ -2209,5 +2209,126 @@
       "opera",
       "professional"
     ]
+  },
+  {
+    "id": "mel-2026-107",
+    "show_title": "The Wind in the Willows",
+    "type": "show",
+    "production_type": "professional",
+    "company": "Australian Shakespeare Company",
+    "venue": "Royal Botanic Gardens, Oak Lawn Gate",
+    "location": "Melbourne",
+    "region": "melbourne-victoria",
+    "date_start": "2026-12-18",
+    "date_end": "2027-01-24",
+    "genre": [
+      "kids",
+      "family"
+    ],
+    "musical_id": null,
+    "tags": [
+      "kids",
+      "family"
+    ],
+    "ticket_url": "https://www.shakespeareaustralia.com.au/productions/the-wind-in-the-willows-2027",
+    "verified_on": "2026-12-23"
+  },
+  {
+    "id": "mel-2026-108",
+    "show_title": "A Midsummer Night’s Dream",
+    "type": "show",
+    "production_type": "professional",
+    "company": "Australian Shakespeare Company",
+    "venue": "Royal Botanic Gardens, Southern Cross Lawn",
+    "location": "Melbourne",
+    "region": "melbourne-victoria",
+    "date_start": "2026-12-18",
+    "date_end": "2027-01-23",
+    "genre": [
+      "comedy",
+      "shakespeare"
+    ],
+    "musical_id": null,
+    "tags": [
+      "comedy",
+      "shakespeare"
+    ],
+    "ticket_url": "https://www.shakespeareaustralia.com.au/productions/a-midsummer-nights-dream-2027-melbourne",
+    "verified_on": "2026-12-23"
+  },
+  {
+    "id": "mel-2027-001",
+    "show_title": "Jack and the Beanstalk",
+    "type": "show",
+    "production_type": "professional",
+    "company": "Australian Shakespeare Company",
+    "venue": "The Capitol Theatre",
+    "location": "Melbourne",
+    "region": "melbourne-victoria",
+    "date_start": "2027-01-02",
+    "date_end": "2027-01-15",
+    "genre": [
+      "kids",
+      "family",
+      "panto"
+    ],
+    "musical_id": null,
+    "tags": [
+      "kids",
+      "family",
+      "panto"
+    ],
+    "ticket_url": "https://www.shakespeareaustralia.com.au/productions/jack-and-the-beanstalk-capitol-theatre-2027",
+    "verified_on": "2026-12-23"
+  },
+  {
+    "id": "mel-2027-002",
+    "show_title": "Newsies JR.",
+    "type": "show",
+    "production_type": "school",
+    "company": "Stage School Australia",
+    "venue": "The Montagner Auditorium",
+    "location": "Kew",
+    "region": "melbourne-victoria",
+    "date_start": "2027-01-13",
+    "date_end": "2027-01-16",
+    "genre": [
+      "musical",
+      "youth",
+      "kids"
+    ],
+    "musical_id": null,
+    "tags": [
+      "musical",
+      "youth",
+      "kids"
+    ],
+    "ticket_url": "https://stageschool.com.au/shows/newsies-jr",
+    "verified_on": "2026-12-23"
+  },
+  {
+    "id": "mel-2027-003",
+    "show_title": "Alice in Wonderland Jr.",
+    "type": "show",
+    "production_type": "community",
+    "company": "CPP Community Theatre",
+    "venue": null,
+    "location": null,
+    "region": "melbourne-victoria",
+    "date_start": "2027-07-02",
+    "date_end": "2027-07-10",
+    "genre": [
+      "musical",
+      "kids",
+      "youth"
+    ],
+    "musical_id": null,
+    "tags": [
+      "musical",
+      "kids",
+      "youth"
+    ],
+    "ticket_url": "https://cppcommunitytheatre.com.au/alice-in-wonderland-jr/",
+    "verified_on": "2026-12-23"
   }
 ]

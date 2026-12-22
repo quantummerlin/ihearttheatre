@@ -489,7 +489,9 @@ footer { display: none !important; }
 <div class="cb-hero">
   <div class="cb-badge">Free Performer Tool</div>
   <h1>Career Builder</h1>
+    <a href="/playhouse.html" style="display:inline-block;border:1px solid #f3c472;color:#ffe0a3;background:#24162f;padding:12px 18px;border-radius:28px;margin:10px auto">✦ Practise pitch and acting</a>
   <p>Find roles that suit your voice, get audition prep guidance, and build your professional resume — all in one place.</p>
+  <a href="journey.html#dreams" style="display:inline-block;color:#ffe0a3;padding:12px">Dream roles &amp; practice journal →</a>
   <div class="cb-autosave" id="autosaveStatus">Your profile saves automatically</div>
 </div>
 
@@ -602,13 +604,15 @@ footer { display: none !important; }
   </div>
 
   <div id="matches-content" style="display:none;">
+    <p id="roleHint"></p>
+    <p id="partial" role="status" hidden>Some musicals could not load. <button onclick="runMatching()">Retry</button></p>
     <div class="matches-header">
       <div class="matches-count" id="matchesCount"></div>
       <div class="matches-filters">
         <button class="match-filter-pill active" data-filter="all" onclick="filterMatches('all', this)">All</button>
         <button class="match-filter-pill" data-filter="lead" onclick="filterMatches('lead', this)">Leads</button>
         <button class="match-filter-pill" data-filter="supporting" onclick="filterMatches('supporting', this)">Supporting</button>
-        <button class="match-filter-pill" data-filter="junior" onclick="filterMatches('junior', this)">Jr Available</button>
+        <button class="match-filter-pill" id="ageFilter" data-filter="age" onclick="filterMatches('age', this)">My age</button>
         <button class="match-filter-pill" data-filter="high-score" onclick="filterMatches('high-score', this)">Best Matches</button>
       </div>
     </div>
@@ -701,6 +705,11 @@ footer { display: none !important; }
      TAB 4: SAVED ROLES
 ═══════════════════════════════════════════════════ -->
 <div class="tab-panel" id="tab-saved">
+  <div class="cb-card">
+    <h2>My rehearsal room</h2>
+    <p>Choose a saved role, set a goal and keep a private practice journal on this browser.</p>
+    <a class="btn-view-role" href="journey.html#dreams">Open dream roles →</a>
+  </div>
 
   <div id="saved-empty" class="empty-state">
     <div class="empty-state-icon">♥</div>
@@ -784,7 +793,7 @@ function showAutosave() {
 // ═══════════════════════════════════════════════════════
 // TAB SWITCHING
 // ═══════════════════════════════════════════════════════
-function switchTab(tabId) {
+function switchTab(tabId, displayOnly = false) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   const panel = document.getElementById('tab-' + tabId);
@@ -792,9 +801,8 @@ function switchTab(tabId) {
   const btn = document.querySelector('[data-tab="' + tabId + '"]');
   if (btn) btn.classList.add('active');
 
-  if (tabId === 'matches' && !matchesLoaded && hasProfile()) {
-    runMatching();
-  } else if (tabId === 'matches') {
+  if (tabId === 'matches' && !displayOnly) {
+    if (!matchesLoaded) return runMatching();
     updateMatchesView();
   }
   if (tabId === 'saved') renderSaved();
@@ -820,6 +828,7 @@ function bindProfileForm() {
       else if (id === 'p-age') appState.profile.age = el.value;
       else if (id === 'p-range-low') appState.profile.range_low = el.value;
       else if (id === 'p-range-high') appState.profile.range_high = el.value;
+      invalidateMatches();
       saveAppState();
       if (id === 'p-name') {
         const preview = document.getElementById('resumeNamePreview');
@@ -840,8 +849,8 @@ function bindProfileForm() {
       cb.checked = true;
       label.classList.add('checked');
     }
-    label.addEventListener('click', () => {
-      const checked = !label.classList.contains('checked');
+    cb.addEventListener('change', () => {
+      const checked = cb.checked;
       label.classList.toggle('checked', checked);
       cb.checked = checked;
       if (checked && !appState.profile.skills.includes(cb.value)) {
@@ -849,6 +858,7 @@ function bindProfileForm() {
       } else {
         appState.profile.skills = appState.profile.skills.filter(s => s !== cb.value);
       }
+      invalidateMatches();
       saveAppState();
     });
   });
@@ -868,6 +878,7 @@ function bindPillGroup(groupId, profileKey, multiSelect) {
       }
       btn.classList.toggle('selected');
       appState.profile[profileKey] = btn.classList.contains('selected') ? btn.dataset.val : '';
+      invalidateMatches();
       saveAppState();
     });
   });
@@ -899,6 +910,7 @@ const VOCAL_ADJACENT = {
 function getUserVocalFamily(userVocalType) {
   if (!userVocalType) return null;
   const uv = userVocalType.toLowerCase();
+  if (uv.includes('mezzo')) return 'mezzo';
   if (uv === 'child-treble') return 'treble';
   for (const [fam, kws] of Object.entries(VOCAL_FAMILIES)) {
     if (kws.some(kw => uv.includes(kw))) return fam;
@@ -908,7 +920,7 @@ function getUserVocalFamily(userVocalType) {
 
 function scoreVocal(userVocalType, roleVoiceType) {
   if (!roleVoiceType || !userVocalType) return 1;
-  const rv = roleVoiceType.toLowerCase();
+  const rv = roleVoiceType.toLowerCase().replace(/mezzo[- ]soprano/g, 'mezzo');
   if (rv.includes('character') && !rv.includes('soprano') && !rv.includes('tenor') && !rv.includes('baritone') && !rv.includes('mezzo') && !rv.includes('alto')) return 1;
   if (rv.includes('spoken') || rv === 'variable') return 1;
 
@@ -1033,21 +1045,11 @@ function scoreRole(role, musical, profile) {
   const diffScore = scoreDifficulty(profile.experience, musical.difficulty_overall || '');
   const skillsBonus = scoreSkills(profile.skills || [], role);
 
-  // maxPts denominator stays at 12 — skills bonus lifts near-matches to 100%
-  // without inflating already-perfect scores (capped at 100% via Math.min)
-  const maxPts = 11;
-  let pts = vScore + aScore + dScore + diffScore + skillsBonus;
-
-  // Jr boost for young performers
-  const age = parseInt(profile.age) || 0;
-  const jrBoost = (age > 0 && age < 18 && musical.junior_version_available) ? 1 : 0;
-  pts += jrBoost;
-
-  const pct = Math.round(Math.min(pts / (maxPts + 1), 1) * 100);
-
+  const rangeFit = compareRange(profile, role.vocal?.range);
+  const pts = vScore + aScore + dScore + diffScore + skillsBonus + (rangeFit ? 2 : 0);
+  const pct = Math.round(Math.min(pts / (rangeFit === null ? 11 : 13), 1) * 100);
   return {
-    pct,
-    jrBoost: jrBoost > 0,
+    pct, rangeFit,
     skillsBonus,
     breakdown: { vocal: vScore, age: aScore, dance: dScore, difficulty: diffScore, skills: skillsBonus }
   };
@@ -1056,8 +1058,69 @@ function scoreRole(role, musical, profile) {
 // ═══════════════════════════════════════════════════════
 // LOAD & RUN MATCHING
 // ═══════════════════════════════════════════════════════
+function noteNumber(raw) {
+  const m = /^([A-G])([#b]?)([0-8])$/i.exec(String(raw || '').trim().replace('♭','b').replace('♯','#'));
+  if (!m) return null;
+  return 12 * Number(m[3]) + 'C D EF G A B'.indexOf(m[1].toUpperCase()) +
+    (m[2] === '#' ? 1 : m[2] ? -1 : 0);
+}
+
+function compareRange(profile, range) {
+  const low = noteNumber(profile.range_low), high = noteNumber(profile.range_high);
+  const bounds = String(range || '').split(/[-–—]/).map(noteNumber);
+  if (low === null || high === null || low > high || bounds.length !== 2 ||
+      bounds.includes(null) || bounds[0] > bounds[1]) return null;
+  return low <= bounds[0] && high >= bounds[1];
+}
+
+function fitsAge(role, age) {
+  const range = role.ageRange;
+  return Number.isFinite(range?.min) && Number.isFinite(range?.max)
+    && age >= range.min && age <= range.max;
+}
+
+let catalogue, revision = 0;
+function invalidateMatches() {
+  revision++;
+  matchesLoaded = false;
+  document.getElementById('matchCount').classList.remove('show');
+}
+
+async function loadCatalogue() {
+  const read = async path => {
+    const response = await fetch(path);
+    if (!response.ok) throw Error('Unavailable catalogue');
+    return response.json();
+  };
+  const index = await read('data/musicals-index.json');
+  const musicalIds = index.filter(m => m.id).map(m => m.id);
+  const musicalJsons = await Promise.allSettled(
+    musicalIds.map(id => read('data/musicals/' + id + '.json'))
+  );
+  return { index, musicalIds, musicalJsons };
+}
+
 async function runMatching() {
-  switchTab('matches');
+  switchTab('matches', true);
+  const current = ++revision;
+  const ageField = document.getElementById('p-age');
+  if (!ageField.checkValidity()) {
+    switchTab('profile');
+    ageField.reportValidity();
+    return;
+  }
+  for (const id of ['p-range-low', 'p-range-high']) {
+    const field = document.getElementById(id);
+    const low = noteNumber(appState.profile.range_low), high = noteNumber(appState.profile.range_high);
+    const invalid = field.value && noteNumber(field.value) === null;
+    field.setCustomValidity(invalid ? 'Enter a note like C4 or Bb3.' :
+      low !== null && high !== null && low > high ? 'Check the order of your lowest and highest notes.' : '');
+    if (!field.checkValidity()) {
+      switchTab('profile');
+      field.reportValidity();
+      return;
+    }
+  }
   if (!hasProfile()) {
     document.getElementById('matches-no-profile').style.display = 'block';
     document.getElementById('matches-loading').style.display = 'none';
@@ -1073,16 +1136,11 @@ async function runMatching() {
     const progress = document.getElementById('loadingProgress');
     progress.textContent = 'Loading musical index…';
 
-    const indexResp = await fetch('data/musicals-index.json');
-    const index = await indexResp.json();
-    const musicalIds = index.filter(m => m.id).map(m => m.id);
-
-    progress.textContent = `Loading ${musicalIds.length} musicals…`;
-
-    const musicalJsons = await Promise.allSettled(
-      musicalIds.map(id => fetch('data/musicals/' + id + '.json').then(r => r.json()))
-    );
-
+    catalogue ||= loadCatalogue();
+    const {index, musicalIds, musicalJsons} = await catalogue;
+    if (current !== revision) return;
+    const missing = musicalJsons.filter(r => r.status === 'rejected').length;
+    if (missing) catalogue = null;
     const profile = appState.profile;
     const results = [];
 
@@ -1113,31 +1171,51 @@ async function runMatching() {
       });
     });
 
+    if (!results.length) throw Error('No roles available');
     results.sort((a, b) => b.score.pct - a.score.pct);
     allMatchedRoles = results;
-    matchesLoaded = true;
+    matchesLoaded = !missing;
+    document.getElementById('partial').hidden = !missing;
+    const age = Number(profile.age);
+    const young = age > 0 && age < 18;
+    const requested = results.find(r => r.musicalId === requestedMusical && r.roleId === requestedRole);
+    matchFilter = young ? 'age' : 'all';
+    document.getElementById('ageFilter').hidden = !age;
+    if (requested && (!young || fitsAge(requested, age))) {
+      results.splice(results.indexOf(requested), 1);
+      results.unshift(requested);
+    }
+    document.getElementById('roleHint').textContent = requested && young && !fitsAge(requested, age)
+      ? requested.roleName + ' is outside your listed age range or has no confirmed age. Try All for future ideas.'
+      : 'Character ages are a guide. Check the production’s casting notice. Scores are practice suggestions, not casting odds.';
+    document.querySelectorAll('.match-filter-pill').forEach(p => p.classList.toggle('active', p.dataset.filter === matchFilter));
 
     document.getElementById('matches-loading').style.display = 'none';
     document.getElementById('matches-content').style.display = 'block';
 
     updateMatchesView();
   } catch(err) {
+    if (current !== revision) return;
+    catalogue = null;
+    matchesLoaded = false;
+    allMatchedRoles = [];
     document.getElementById('matches-loading').style.display = 'none';
     document.getElementById('matches-content').style.display = 'block';
     document.getElementById('matches-list').innerHTML =
-      '<div class="empty-state"><div class="empty-state-icon">⚠</div><h3>Couldn\'t load musicals</h3><p>' + err.message + '</p></div>';
+      '<div class="empty-state"><div class="empty-state-icon">⚠</div><h3>Couldn\'t load musicals</h3><button onclick="runMatching()">Try again</button></div>';
   }
 }
 
 function updateMatchesView() {
-  if (!matchesLoaded || !allMatchedRoles.length) return;
+  if (!allMatchedRoles.length) return;
 
   const savedIds = new Set(appState.saved.map(s => s.musicalId + '/' + s.roleId));
-  let roles = allMatchedRoles;
+  const age = Number(appState.profile.age);
+  const limitAge = matchFilter === 'age' || (age > 0 && age < 18 && matchFilter !== 'all');
+  let roles = limitAge ? allMatchedRoles.filter(r => fitsAge(r, age)) : allMatchedRoles;
 
   if (matchFilter === 'lead') roles = roles.filter(r => r.roleType === 'lead' || r.roleType === 'leading');
   else if (matchFilter === 'supporting') roles = roles.filter(r => r.roleType === 'supporting' || r.roleType === 'featured_ensemble');
-  else if (matchFilter === 'junior') roles = roles.filter(r => r.jrAvailable);
   else if (matchFilter === 'high-score') roles = roles.filter(r => r.score.pct >= 60);
 
   const count = document.getElementById('matchesCount');
@@ -1145,7 +1223,7 @@ function updateMatchesView() {
 
   const countBadge = document.getElementById('matchCount');
   if (countBadge) {
-    countBadge.textContent = allMatchedRoles.length;
+    countBadge.textContent = roles.length;
     countBadge.classList.add('show');
   }
 
@@ -1196,11 +1274,12 @@ function renderMatchCard(r, savedIds) {
       <span class="match-chip ${typeClass}">${typeLabel}</span>
       ${r.voiceType ? `<span class="match-chip chip-vocal">${escHtml(r.voiceType.split('/')[0].split(' belt')[0].trim())}</span>` : ''}
       ${ageStr ? `<span class="match-chip chip-vocal">${ageStr}</span>` : ''}
-      ${r.jrAvailable ? `<span class="match-chip chip-junior">Jr Edition</span>` : ''}
+      ${r.jrAvailable ? `<span class="match-chip chip-junior">Show has a Jr edition</span>` : ''}
       ${r.castingLabel ? `<span class="match-chip chip-label">${escHtml(r.castingLabel)}</span>` : ''}
     </div>
+    ${r.score.rangeFit === null ? '' : '<p>' + (r.score.rangeFit ? 'Within your comfortable notes' : 'Some notes fall outside your comfortable range') + '</p>'}
     <div class="match-actions">
-      <button class="btn-save-role${isSaved ? ' saved' : ''}" onclick="toggleSave('${r.musicalId}','${r.roleId}','${escAttr(r.roleName)}','${escAttr(r.musicalTitle)}','${escAttr(r.voiceType)}','${r.roleType}',${r.jrAvailable})" id="savebtn-${key.replace(/\//g,'-')}">
+      <button class="btn-save-role${isSaved ? ' saved' : ''}" onclick="toggleSave('${r.musicalId}','${r.roleId}','${quotedArg(r.roleName)}','${quotedArg(r.musicalTitle)}','${quotedArg(r.voiceType)}','${r.roleType}',${r.jrAvailable})" id="savebtn-${key.replace(/\//g,'-')}">
         ${isSaved ? '♥ Saved' : '♡ Save'}
       </button>
       <a class="btn-view-role" href="${musicalUrl}">View Full Role →</a>
@@ -1416,29 +1495,18 @@ function escHtml(str) {
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-function escAttr(str) {
+function escAttr(str) { return escHtml(str); }
+function quotedArg(str) {
   if (!str) return '';
-  return String(str).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  return escHtml(String(str).replaceAll('\\', '\\\\').replaceAll("'", "\\'"));
 }
 
 // ═══════════════════════════════════════════════════════
 // CHECK FOR URL PARAMS (deep-link from musicals.html)
 // ═══════════════════════════════════════════════════════
-function handleUrlParams() {
-  const params = new URLSearchParams(window.location.search);
-  const musical = params.get('musical');
-  const role = params.get('role');
-  if (musical && role) {
-    // Auto-run matching and highlight the shared role
-    if (hasProfile()) {
-      runMatching().then && runMatching();
-    } else {
-      switchTab('profile');
-      // Store intent
-      sessionStorage.setItem('highlight_role', musical + '/' + role);
-    }
-  }
-}
+const query = new URLSearchParams(window.location.search);
+const requestedMusical = query.get('musical');
+const requestedRole = query.get('role');
 
 // ═══════════════════════════════════════════════════════
 // INIT
@@ -1450,10 +1518,10 @@ document.addEventListener('DOMContentLoaded', function() {
   updateSavedBadge();
   syncResumeFromProfile();
   if (appState.resume.headshot) updateHeadshotPreview(appState.resume.headshot);
-  handleUrlParams();
+
   // Check if matches tab is default from URL
   const hash = window.location.hash;
-  if (hash === '#matches') switchTab('matches');
+  if (hash === '#matches' || (!hash && requestedMusical && requestedRole && hasProfile())) switchTab('matches');
   else if (hash === '#resume') switchTab('resume');
   else if (hash === '#saved') switchTab('saved');
 });

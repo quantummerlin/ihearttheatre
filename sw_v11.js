@@ -38,7 +38,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key !== STATIC_CACHE && key !== PAGE_CACHE) {
+        if (key.startsWith('iht-') && key !== STATIC_CACHE && key !== PAGE_CACHE) {
           return caches.delete(key);
         }
       }));
@@ -56,7 +56,19 @@ self.addEventListener('fetch', function (e) {
   var isHTML = req.headers.get('Accept') && req.headers.get('Accept').indexOf('text/html') !== -1;
   var isStatic = /\.(css|js|woff2?|svg|png|jpg|webp|ico|json)$/.test(url.pathname);
 
-  if (isHTML) {
+  if (url.pathname.endsWith('.json') || ['/js/main.js','/js/journey.js','/js/playhouse.js'].includes(url.pathname)) {
+    e.respondWith((async function () {
+      var cache = await caches.open(STATIC_CACHE);
+      try {
+        var response = await fetch(req, { cache: 'no-cache' });
+        if (response.ok) await cache.put(req, response.clone()).catch(function () {});
+        if (response.status < 500) return response;
+        return (await cache.match(req)) || response;
+      } catch (error) {
+        return (await cache.match(req)) || Response.error();
+      }
+    })());
+  } else if (isHTML) {
     // Network-first for HTML
     e.respondWith(
       fetch(req).then(function (res) {

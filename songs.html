@@ -871,7 +871,7 @@ body {
           html += '<div class="song-why">' + esc(song.why) + '</div>';
           html += '<div class="song-card-footer">';
           html += '<div class="song-suggested-for">Suggested for <strong>' + esc(song.roleName) + '</strong> in ' + esc(song.musicalName) + '</div>';
-          html += '<a href="/musicals.html?open=' + encodeURIComponent(song.musicalId) + '&role=' + encodeURIComponent(song.roleId) + '" class="role-finder-link">View in Role Finder &rarr;</a>';
+          html += '<a href="/musicals.html?musical=' + encodeURIComponent(song.musicalId) + '&role=' + encodeURIComponent(song.roleId) + '" class="role-finder-link">View in Role Finder &rarr;</a>';
           html += '</div>';
           html += '</div>';
         });

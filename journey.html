@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21132d">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>My theatre journey | iHeartTheatre</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#572038,transparent 32rem),#1a1026;color:#fff4e0;font:17px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:780px;margin:auto;padding:16px clamp(14px,4vw,32px) 60px}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header{justify-content:space-between;font-size:.9rem}
+h1,h2,h3{font:normal 2rem/1.13 Georgia,serif;margin:10px 0}
+h1{text-align:center;font-size:clamp(2rem,7vw,3.3rem);margin:25px 0 20px}
+h3{font-size:1.4rem}
+a{color:#ffdd97;text-underline-offset:4px}
+nav{justify-content:center;gap:6px;margin-bottom:18px}
+button,.action,nav a{display:inline-flex;align-items:center;justify-content:center;color:#fff3df;background:#392141;border:1px solid #95617f;padding:9px 15px;border-radius:24px;min-height:44px;font:600 1rem/1.35 system-ui;cursor:pointer;text-decoration:none}
+nav a{font-size:.93rem;padding:9px 12px}
+.primary,nav a[aria-current]{background:#ffda8e;border-color:#ffda8e;color:#301932}
+button:hover,.action:hover,nav a:hover{border-color:#ffdc94}
+:focus-visible{outline:3px solid #a2fbe3;outline-offset:3px}
+p{margin:10px 0 16px}
+section,article{border-radius:19px;padding:clamp(15px,3vw,24px);background:#2b1938;border:1px solid #72415d;margin:15px 0;overflow-wrap:anywhere}
+article{background:#311d40}
+small,.muted,summary{color:#e5cfe2;font-size:.91rem}
+label{display:block;margin:14px 0;font-weight:600}
+input,textarea{display:block;width:100%;min-width:0;font:400 1rem/1.5 system-ui;background:#1c1229;color:#fff6e7;border:1px solid #ae7b98;border-radius:12px;padding:12px;margin:7px 0}
+textarea{resize:vertical}
+input::placeholder,textarea::placeholder{color:#c7afc7}
+.ticket{position:relative;border-radius:12px;background:#fff0d2;color:#381c35;border:0;border-left:9px solid #dc9059}
+.ticket h3{font-size:1.65rem}.ticket small{color:#69384b}.ticket p{white-space:pre-wrap}
+.stub{border-top:2px dashed #c59477;padding-top:12px;margin-top:18px}
+.kicker{font-size:.76rem;letter-spacing:.13em;color:#ffd78b;font-weight:750;text-transform:uppercase}
+#notice{color:#acffdf;margin:5px 0}#notice:empty{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.grid article{margin:0;text-align:center}.earned{border-color:#ffc371;background:#4a263c}
+.medal{font:2.4rem Georgia;color:#ffda8e}
+summary{cursor:pointer;padding:10px 0}
+details{margin:20px 0}
+footer{border-top:1px solid #63435f;padding-top:14px;margin-top:25px}
+@media(max-width:430px){nav{display:grid;grid-template-columns:1fr 1fr}header{font-size:.84rem}}
+@media print{body,article,.ticket,section{background:white;color:black;border:0}header,nav,footer,.row,details,#notice,.action,button,form{display:none}article{break-inside:avoid}small,.kicker,.muted{color:black}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="playhouse.html">‹ Playhouse</a><a href="career-builder.html#saved">Career Builder ›</a></header>
+<h1>My theatre journey</h1>
+<nav aria-label="My theatre journey">
+<a href="#passport">My passport</a><a href="#review">Write a review</a>
+<a href="#dreams">Dream roles</a><a href="#stars">My stars</a>
+</nav>
+<div id="notice" role="status"></div>
+<div id="page" tabindex="-1"><noscript>Turn on JavaScript to open your theatre journal.</noscript></div>
+<footer>
+<small>This journal stays in this browser. Anyone using the same browser can see it. Leave out private details. Clearing browser data can erase your work.</small>
+<details><summary>With a grown-up · Save a copy or restore</summary>
+<p>Keep your copy somewhere safe. It includes drafts, visits, dream roles, practice notes and stars. Career Builder has its own separate profile.</p>
+<button id="backup">Download journal</button>
+<label>Restore a journal from this device<input id="restore" type="file" accept=".json,application/json"></label>
+</details>
+</footer>
+</main>
+<script src="js/journey.js"></script>
+</body></html>

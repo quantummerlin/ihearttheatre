@@ -573,6 +573,10 @@ body { background: var(--bg-primary); color: var(--text-primary); font-family: '
             });
     };
 
+    var params = new URLSearchParams(window.location.search);
+    var musicalParam = params.get('musical') || params.get('open');
+    var roleParam = params.get('role');
+
     function renderRoles(container, data) {
         var musical = data.musical || {};
         var roles = data.roles || [];
@@ -601,6 +605,15 @@ body { background: var(--bg-primary); color: var(--text-primary); font-family: '
         });
 
         container.innerHTML = html;
+        if (musical.id === musicalParam && roleParam) {
+            var card = Array.from(container.querySelectorAll('.role-card')).find(el => el.dataset.role === roleParam);
+            if (card) {
+                card.classList.add('open');
+                card.tabIndex = -1;
+                card.focus();
+                card.scrollIntoView({block:'nearest'});
+            }
+        }
     }
 
     function renderRoleCard(role, musicalId) {
@@ -621,7 +634,7 @@ body { background: var(--bg-primary); color: var(--text-primary); font-family: '
 
         var hasAuditions = musicalHasAuditions(musicalId);
 
-        var html = '<div class="role-card">';
+        var html = '<div class="role-card" data-role="' + escHtml(role.id) + '">';
         html += '<div class="role-header" onclick="this.closest(\'.role-card\').classList.toggle(\'open\')"><div class="role-name">' + escHtml(role.name) + '</div><div class="role-header-right">' + (ageStr ? '<span class="role-age-chip">Age ' + escHtml(ageStr) + '</span>' : '') + (hasAuditions ? '<span class="role-audit-badge">&#127908; Auditions Open</span>' : '') + '<span class="role-type-badge ' + tc + '">' + tl + '</span></div><span class="role-chevron">&#9660;</span></div>';
         html += '<div class="role-body">';
 
@@ -713,7 +726,7 @@ body { background: var(--bg-primary); color: var(--text-primary); font-family: '
 
         // Career Builder CTA
         html += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:8px;flex-wrap:wrap;">';
-        html += '<a href="career-builder.html?musical=' + encodeURIComponent((musicalId||'')) + '&role=' + encodeURIComponent((role.id||'')) + '" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(232,185,35,0.15),rgba(185,28,28,0.15));border:1px solid rgba(232,185,35,0.3);border-radius:8px;padding:7px 14px;font-size:0.8rem;font-weight:600;color:#e8b923;text-decoration:none;transition:border-color 0.2s;" onmouseover="this.style.borderColor=\'#e8b923\'" onmouseout="this.style.borderColor=\'rgba(232,185,35,0.3)\'">Could this be my role? ?</a>';
+        html += '<a href="career-builder.html?musical=' + encodeURIComponent((musicalId||'')) + '&role=' + encodeURIComponent((role.id||'')) + '" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(232,185,35,0.15),rgba(185,28,28,0.15));border:1px solid rgba(232,185,35,0.3);border-radius:8px;padding:7px 14px;font-size:0.8rem;font-weight:600;color:#e8b923;text-decoration:none;transition:border-color 0.2s;" onmouseover="this.style.borderColor=\'#e8b923\'" onmouseout="this.style.borderColor=\'rgba(232,185,35,0.3)\'">Could this be my role?</a>';
         html += '</div>';
 
         html += '</div>'; // end role-body
@@ -808,9 +821,6 @@ body { background: var(--bg-primary); color: var(--text-primary); font-family: '
             if (badge) badge.textContent = allMusicals.length + ' Musicals · Role Finder';
             render();
             // Handle URL deep-links from career-builder.html
-            var params = new URLSearchParams(window.location.search);
-            var musicalParam = params.get('musical');
-            var roleParam = params.get('role');
             if (musicalParam) {
                 var m = allMusicals.find(function(x){ return x.id === musicalParam; });
                 if (m) { window.openModal(musicalParam, m.title || musicalParam, m.music_by || ''); }

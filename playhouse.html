@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#20132e">
+<title>Penelope’s Playhouse | iHeartTheatre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#49213d,#1c112b 60%);color:#fff4dc;font:17px/1.45 system-ui,sans-serif;min-height:100vh;text-align:center}
+main{max-width:650px;margin:auto;padding:16px 14px 42px}a{color:#ffe2a5;text-underline-offset:4px}
+header,nav,footer,.buttons{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px}
+header{justify-content:space-between;font-size:.86rem}h1,h2,blockquote{font-family:Georgia,serif;margin:12px 0;line-height:1.14}h1{font-size:clamp(1.9rem,6vw,3.1rem)}h2{font-size:1.65rem}
+button,select{font:inherit;font-weight:650;border:1px solid #af8198;border-radius:28px;background:#352140;color:#fff4dc;padding:10px 16px;min-height:46px;cursor:pointer;touch-action:manipulation}
+button:hover,select:hover{border-color:#ffdf9a}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #91f6e2;outline-offset:3px}
+nav button{font-size:.92rem;padding:9px 14px}button[aria-pressed=true],.primary{background:#ffdc91;color:#32192d;border-color:#ffe9be}
+article{margin-top:17px;border-radius:22px;overflow:hidden;background:#281936;border:1px solid #95647e;box-shadow:0 20px 55px #10061866}
+.stage{height:clamp(150px,26vh,230px);background:radial-gradient(ellipse at 50% 100%,#734276,transparent 65%),linear-gradient(150deg,#131332,#312453);position:relative;overflow:hidden;border-bottom:5px double #f6be7d}
+.stage:before,.stage:after{position:absolute;content:"";inset:0 auto 0 0;width:19%;border-radius:0 0 100% 0;background:repeating-linear-gradient(95deg,#510e33,#b12a4c 22%,#660f39 38%);border-right:3px solid #edb36d;box-shadow:6px 2px 12px #12051f88}
+.stage:after{left:auto;right:0;transform:scaleX(-1)}
+#star{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;filter:drop-shadow(0 0 13px #ffcf8690);transition:top .15s}
+.spark{position:absolute;inset:12% 15%;font-size:20px;color:#ffeda0;display:flex;justify-content:space-around;align-items:flex-start}.spark span{align-self:flex-end}
+section{padding:4px 14px 20px}p{margin:10px auto;max-width:470px}small,footer{font-size:.88rem;color:#e3cddd}small{display:block;margin:14px auto 0;max-width:400px}
+#status{color:#a9f6dd;font-weight:650;min-height:3em;display:grid;align-items:center;padding:0 8px;margin:12px auto}
+blockquote{font-size:1.5rem;color:#ffdf99}footer{margin:22px 0;gap:18px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#star{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="/">iHeartTheatre</a><a href="junior-kids-schools.html">Junior theatre</a></header>
+<h1>Penelope’s Playhouse</h1>
+<div class="buttons" style="margin:12px auto 18px"><a href="journey.html#passport">My passport</a> · <a href="journey.html#review">Review a show</a> · <a href="journey.html#stars">My stars</a></div>
+<nav aria-label="Choose a game">
+<button data-mode="ear" aria-pressed="true">Listen</button>
+<button data-mode="sing" aria-pressed="false">Sing</button>
+<button data-mode="act" aria-pressed="false">Act</button>
+</nav>
+<article>
+<div class="stage" aria-hidden="true">
+<div class="spark">✧<span>✦</span>⋆<span>✧</span>✦</div>
+<svg id="star" viewBox="0 0 100 100">
+<path d="M42 12Q50 -1 58 12L69 32 91 36Q104 39 94 51L78 67 81 88Q82 99 70 94L50 84 30 94Q18 99 19 88L22 67 6 51Q-4 39 9 36L31 32Z" fill="#ffda78" stroke="#fff1bb" stroke-width="3"/>
+<g fill="#40203d"><ellipse cx="36" cy="51" rx="3" ry="5"/><ellipse cx="64" cy="51" rx="3" ry="5"/></g>
+<path d="M44 58Q50 66 56 58" fill="none" stroke="#40203d" stroke-width="3" stroke-linecap="round"/>
+<g fill="#f5977e"><ellipse cx="29" cy="60" rx="6" ry="3"/><ellipse cx="71" cy="60" rx="6" ry="3"/></g>
+</svg></div>
+<p role="status" id="status">Ready when you are!</p>
+<section id="ear">
+<h2>Higher or lower?</h2>
+<p>Listen to two notes. Where did the second one go?</p>
+<button id="play" class="primary">Play two notes</button>
+<div id="choices" hidden><p><button data-answer="1">↑ Higher</button> <button data-answer="-1">↓ Lower</button></p></div>
+</section>
+<section id="sing" hidden>
+<h2>Catch the note</h2>
+<p>Pick an easy note. Listen, then hum it back. Help the star find the middle of the stage.</p>
+<div class="buttons"><select aria-label="Choose a note" id="note"><option>G3</option><option>A3</option><option selected>C4</option><option>D4</option><option>E4</option><option>G4</option><option>A4</option></select>
+<button id="hear">Hear it</button></div>
+<p><button class="primary" id="start">Use mic &amp; play</button> <button id="stop" hidden>Stop mic</button></p>
+<small>Ask a grown-up before using the mic. Sound stays on this device. Nothing is recorded or uploaded. The mic stops after each turn. Play Listen without a mic.</small>
+</section>
+<section id="act" hidden>
+<h2>Same line, new feeling</h2>
+<blockquote id="line"></blockquote>
+<p id="scene"></p>
+<button id="feeling">Change feeling</button> <button id="next" class="primary">New line</button>
+<small>Take turns with a friend. Can they guess the feeling?</small>
+</section>
+</article>
+<footer><a href="journey.html#dreams">Dream roles</a><a href="career-builder.html">Explore roles</a><a href="whats-on.html">Find a show</a><a href="auditions.html">Auditions</a></footer>
+</main>
+<script src="js/playhouse.js?v=2"></script>
+</body></html>

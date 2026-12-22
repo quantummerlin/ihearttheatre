@@ -39,7 +39,9 @@ function formatDateRange(startIso, endIso, approx) {
   let str;
   if (!e || startIso === endIso) {
     str = `${s.d} ${MONTH_SHORT[s.m - 1]} ${s.y}`;
-  } else if (s.m === e.m && s.y === e.y) {
+  } else if (s.y !== e.y) {
+    str = `${s.d} ${MONTH_SHORT[s.m - 1]} ${s.y} – ${e.d} ${MONTH_SHORT[e.m - 1]} ${e.y}`;
+  } else if (s.m === e.m) {
     str = `${s.d}–${e.d} ${MONTH_SHORT[s.m - 1]} ${s.y}`;
   } else {
     str = `${s.d} ${MONTH_SHORT[s.m - 1]} – ${e.d} ${MONTH_SHORT[e.m - 1]} ${s.y}`;
@@ -90,7 +92,7 @@ function relatedShows(current, all) {
   const curDate   = current.date_start || '';
 
   const scored = all
-    .filter(s => s.id !== current.id)
+    .filter(s => s.id !== current.id && s.date_end >= curDate)
     .map(s => {
       const overlap = (s.genre || []).filter(g => curGenres.has(g)).length;
       const dayDiff = Math.abs(
@@ -348,7 +350,10 @@ ${jsonLd}
 </header>
 
 <main class="show-content">
-  ${descHtml}
+  ${/^https:\/\//.test(show.ticket_url || '') ? `<p><a class="back-link" href="${esc(show.ticket_url)}">Official production details and session times ↗</a></p>` : ''}
+  ${show.id === 'mel-2026-107' ? '<p><a class="back-link" href="../reviews/review-penelope-the-wind-in-the-willows.html">Read Penelope’s review of a previous season</a></p>' : ''}
+  ${show.ticket_url ? '' : descHtml}
+  <p><a class="back-link" href="../journey.html#review">Seen the show? Add a private passport ticket →</a></p>
   ${related}
   <div class="back-link-row">
     <a class="back-link" href="../whats-on.html">← Back to What's On</a>
